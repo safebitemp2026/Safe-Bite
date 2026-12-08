@@ -595,7 +595,11 @@ class _UploadReportsScreenState extends State<UploadReportsScreen> {
             const SizedBox(height: 12),
             Text(isUploaded ? '${title.split(' ').first} report (Uploaded)' : title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 4),
-            Text(isUploaded ? 'File attached successfully' : subtitle, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            Text(
+              isUploaded ? 'File attached successfully' : subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
           ],
         ),
       ),
@@ -607,33 +611,59 @@ class _UploadReportsScreenState extends State<UploadReportsScreen> {
     bool canContinue = healthUploaded && allergyUploaded;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              const ProgressDots(currentIndex: 4),
-              const SizedBox(height: 32),
-              Text('Upload reports', style: Theme.of(context).textTheme.displayMedium),
-              const SizedBox(height: 24),
-              buildUploadBox('Health report (PDF)', 'Upload latest medical test results', healthUploaded, () {
-                setState(() => healthUploaded = !healthUploaded);
-              }),
-              const SizedBox(height: 16),
-              buildUploadBox('Allergy report (PDF)', 'Upload test results', allergyUploaded, () {
-                setState(() => allergyUploaded = !allergyUploaded);
-              }),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: canContinue ? () => Navigator.pushNamed(context, '/profile_setup') : null,
-                  child: const Text('Continue'),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 20),
+                      const ProgressDots(currentIndex: 4),
+                      const SizedBox(height: 32),
+                      Text('Upload reports', style: Theme.of(context).textTheme.displayMedium),
+                      const SizedBox(height: 24),
+                      buildUploadBox('Health report (PDF)', 'Upload latest blood test or full body test report', healthUploaded, () {
+                        setState(() => healthUploaded = !healthUploaded);
+                      }),
+                      const SizedBox(height: 16),
+                      buildUploadBox('Allergy report (PDF)', 'Upload test results', allergyUploaded, () {
+                        setState(() => allergyUploaded = !allergyUploaded);
+                      }),
+                      const Spacer(),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: canContinue ? () => Navigator.pushNamed(context, '/profile_setup') : null,
+                          child: const Text('Continue'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton(
+                          onPressed: () => Navigator.pushNamed(context, '/profile_setup'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.darkGreen,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          ),
+                          child: const Text(
+                            'Skip for now',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
